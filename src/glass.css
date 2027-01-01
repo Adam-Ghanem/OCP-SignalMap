@@ -1,0 +1,254 @@
+/* Survey workspace. Overlay the street map only in the 2D view. */
+body.glass-map {
+  --ink:#122e2b; --green:#00775c; --muted:#49625f; --line:#173c3320;
+  --rim:1px solid rgb(255 255 255 / .94);
+  --frost:linear-gradient(128deg,#ffffffeb 0%,#f8fffcba 42%,#f6fffbad 76%,#ffffffd9 100%);
+  --lift:0 8px 26px #152f251c,0 2px 5px #152f2510,inset 0 2px 3px #ffffffde,inset 0 -1px 3px #ffffffaa;
+  --gutter:20px; --rail:100px;
+  font-family:"Segoe UI",system-ui,sans-serif;
+  color:var(--ink);
+}
+body.glass-map:not(.sm3d-immersive) {
+  grid-template-rows:0 0 minmax(330px,1fr) clamp(318px,40dvh,440px);
+  background:#f5faf8;
+}
+body.glass-map.dock-folded:not(.sm3d-immersive) {grid-template-rows:0 0 1fr 0}
+.glass-map :is(button,input,select) {font-family:inherit}
+.glass-map :focus-visible {outline:3px solid #008666;outline-offset:2px}
+.glass-map .glass-icon {flex:none}
+body.glass-map:not(.sm3d-immersive) :is(.app-header,.summary-strip,.filter-panel,.basemap-picker,.map-tool,.leaflet-control-zoom,.legend,.network-main-legend,.export-menu,.map-empty),
+body.glass-map.dock-folded:not(.sm3d-immersive) .data-dock {
+  border:var(--rim);background:var(--frost);box-shadow:var(--lift);
+  -webkit-backdrop-filter:blur(15px) saturate(152%);backdrop-filter:blur(15px) saturate(152%);
+}
+.glass-map :is(.app-header,.filter-panel):before,.glass-map .app-header:after,
+.glass-map :is(.workspace-name,.edge-botanical,.dock-plant,.smv-map-aura) {display:none}
+.glass-map .app-header.top {
+  position:absolute;inset:16px var(--gutter) auto;height:66px;display:grid;
+  grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:0 16px;
+  border-radius:23px;overflow:visible;
+}
+.glass-map .wordmark {padding:0;border:0;gap:10px;width:fit-content;color:#0c352b}
+.glass-map .brand-caption {font-size:22px;font-weight:700;letter-spacing:-.9px}
+.glass-map .app-header nav,.glass-map .header-right {align-self:center;display:flex;align-items:center;gap:4px;margin:0;overflow:visible}
+.glass-map .header-right {justify-content:flex-end;gap:8px}
+.glass-map .app-header .nav-item,.glass-map .sm-clean-category,.glass-map .glass-drawer {
+  border:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:39px;padding:0 15px;border-radius:13px;font-size:14px;letter-spacing:-.2px;
+  font-weight:600;white-space:nowrap;background:transparent;color:#36504c;
+  transition:background .18s,color .18s;
+}
+.glass-map .app-header .nav-item svg {width:18px;height:18px}
+.glass-map :is(.app-header .nav-item,.sm-clean-category,.glass-drawer):hover {background:#0b624c12;color:#00634b}
+.glass-map .app-header .nav-item.active,.glass-map .sm-clean-category[aria-pressed=true] {
+  color:#006049;background:#00855e1a;box-shadow:inset 0 0 0 1px #00845e15;
+}
+.glass-map #headerUploadBtn {
+  color:white;background:linear-gradient(#008767,#00684f);box-shadow:inset 0 1px 2px #ffffff40,0 3px 6px #115f4226;
+}
+.glass-map #headerUploadBtn:hover {background:#005f48}
+.glass-map #helpBtn {color:#36504c;display:grid;place-items:center}
+.glass-map .export-wrap {height:auto;position:relative}
+.glass-map #exportMenu {top:calc(100% + 10px);right:0;left:auto;border-radius:16px;background:#fcfffe}
+.glass-map .summary-strip {position:absolute;top:92px;left:50%;translate:-50% 0;border-radius:18px;height:43px;padding:0 16px;gap:16px;z-index:850}
+.glass-map:not(.survey-loaded) .summary-strip,.glass-map .local-state {display:none}
+.glass-map.survey-loaded {--rail:148px}
+.glass-map .summary-item {font-size:12px;color:var(--ink)}
+.glass-map .summary-item b {font-variant-numeric:tabular-nums}
+.glass-map .summary-tech {padding-left:12px}
+.glass-map #mapFrame {--map-base:25px;grid-row:3;min-height:0}
+.glass-map.dock-folded #mapFrame {--map-base:108px}
+.glass-map #panel,.glass-map .basemap-picker,.glass-map .leaflet-top.leaflet-right {top:var(--rail)}
+.glass-map #panel {
+  left:var(--gutter);border-radius:23px;max-height:calc(100% - var(--rail) - 24px);
+  width:320px;scrollbar-width:thin;scrollbar-color:#13433338 transparent;
+  overscroll-behavior:contain;
+}
+.glass-map.dock-folded #panel {max-height:calc(100% - var(--rail) - 109px)}
+.glass-map #panel .panel-section {border-color:var(--line)}
+.glass-map .dataset-section {padding:17px 19px 0}
+.glass-map #panel :is(h2,.field-label,.toggle-row,.compact-check,.range-label) {color:var(--ink);font-size:13px}
+.glass-map #panel h2 {font-size:15px;font-weight:650;letter-spacing:-.35px}
+.glass-map #panel .dataset-section h2 {font-size:19px;letter-spacing:-.55px}
+.glass-map #replaceFileBtn {color:#00684f;margin-left:auto}
+.glass-map .glass-close {display:grid;place-items:center;width:28px;height:28px;margin-left:6px;background:#173c330d;color:#36504c;border:0;border-radius:9px}
+.glass-map .glass-close:hover {background:#173c331f}
+.glass-map #panelBtn[aria-expanded=true] {color:#007453}
+.glass-map #panelBtn[aria-expanded=false] {color:#193833}
+.glass-map #dropZone {
+  border:1px dashed #649989;border-radius:14px;padding:14px 11px;margin:10px 0;
+  background:#fafffd9c;min-height:76px;gap:10px;align-items:center;
+}
+.glass-map #dropZone:is(:hover,.dragover) {background:#e6fff6;border-color:#00845c}
+.glass-map #dropZone .file-icon {background:#00845b12;color:#00674c;width:36px;height:40px;border-radius:10px}
+.glass-map #datasetFile {font-size:14px;color:#143b31}
+.glass-map #datasetMeta {font-size:12px;color:#46635a}
+.glass-map .glass-sample {
+  display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #08725627;
+  color:#006649;background:#d8f4e6b3;font-size:13px;font-weight:600;
+  border-radius:12px;height:37px;width:100%;margin:0 0 3px;
+}
+.glass-map .glass-sample:hover {background:#c6efdf}
+.glass-map.survey-loaded .glass-sample {display:none}
+.glass-map #panel .primary-filters {padding:15px 19px 17px}
+.glass-map #techTabs {border-radius:13px;background:#123c3210;padding:4px;gap:2px}
+.glass-map #techTabs button {border:0;background:none;color:#35574e;border-radius:10px;font-weight:600;font-size:13px;height:32px}
+.glass-map #techTabs button:hover {background:#ffffff82}
+.glass-map #techTabs button.active {background:white;box-shadow:0 2px 6px #002c2221;color:#00664c}
+.glass-map #panel select,.glass-map #surveyDock :is(select,.search-box) {border-color:#1649372b;background-color:#ffffffa8;border-radius:11px;color:#183e32;font-size:13px}
+.glass-map #metric {height:39px}
+.glass-map #panel .layer-section {margin:0 19px;padding:16px 0}
+.glass-map #panel .compact-check {font-size:12px}
+.glass-map .layer-options {justify-content:space-between;gap:4px}
+.glass-map .glass-layers {margin:15px 0;font-size:13px;color:#224e43}
+.glass-map .glass-layers summary {cursor:pointer;font-weight:600}
+.glass-map .glass-layers h3 {display:none}
+.glass-map .basemap-picker {right:calc(var(--gutter) + 55px);border-radius:18px;gap:8px;padding:8px}
+.glass-map .basemap {font-size:11px;font-weight:600;color:#25433a}
+.glass-map .basemap-preview {border-radius:10px}
+.glass-map .leaflet-top.leaflet-right {right:var(--gutter);margin:0}
+.glass-map .leaflet-control-zoom {border-radius:15px!important;overflow:hidden;margin:0}
+.glass-map #map .leaflet-control-zoom a {color:#183e32;background:none;width:39px!important;height:37px!important;line-height:36px!important;font-weight:500}
+.glass-map #map .leaflet-control-zoom a:hover {background:white}
+.glass-map .map-tools {top:calc(var(--rail) + 86px);right:var(--gutter);gap:9px}
+.glass-map .map-tool {width:41px;height:41px;border-radius:15px;color:#134738}
+.glass-map .legend {right:var(--gutter);bottom:25px;border-radius:18px;width:218px;padding:15px 16px;color:#193b32}
+.glass-map .legend b {font-size:13px;letter-spacing:-.25px}
+.glass-map .legend>div,.glass-map .legend small {font-size:12px;color:#304e46}
+.glass-map.dock-folded :is(.legend,.network-main-legend) {bottom:108px}
+.glass-map .network-main-legend {border-radius:15px}
+.glass-map #networkMapStatus {top:var(--rail);left:356px;border-radius:12px}
+.glass-map .leaflet-bottom.leaflet-left {left:350px}
+.glass-map.dock-folded .leaflet-bottom.leaflet-left {bottom:99px}
+
+.glass-map #surveyDock {grid-row:4;border-top:1px solid #fff;box-shadow:0 -4px 25px #0c362517;z-index:800;grid-template-rows:100px minmax(0,1fr) 36px}
+.glass-map #surveyDock .dock-toolbar {padding:0 18px;background:linear-gradient(125deg,#f3faf7,#fcfffe 50%,#edf7f3)}
+.glass-map #surveyDock .dock-footer::before,.glass-map #surveyDock .dock-footer::after {display:none}
+.glass-map:not(.dock-folded) #surveyDock .dock-footer {border-top:1px solid #173c3317}
+.glass-map #surveyDock .dock-tabs button.active {color:#00634b}
+.glass-map #surveyDock .sm-clean-category:focus-visible {outline-offset:-2px}
+.glass-map #surveyDock .sm-measure-empty {border-radius:16px}
+.glass-map #surveyDock .sm-measure-empty .sm-measure-actions {margin-top:9px}
+.glass-map #surveyDock .sm-measure-empty p {max-width:510px}
+.glass-map #surveyDock #smMeasureExample table :is(th,td) {font-size:12px}
+.glass-map .sm-clean-categories {width:100%;min-height:52px;gap:5px;align-items:center;padding:5px 0}
+.glass-map .glass-drawer {position:absolute;right:20px;top:8px;background:#1649330c;font-size:13px}
+.glass-map .glass-drawer[aria-expanded=true] svg {transform:rotate(180deg)}
+.glass-map #surveyDock .dock-tabs button {font-size:13px}
+.glass-map #surveyDock :is(.smx-head,.smn-head) h2 {font-size:18px;letter-spacing:-.5px}
+.glass-map #surveyDock :is(.smx-head,.smn-head) p {font-size:13px;line-height:1.45;color:#445e57}
+.glass-map #surveyDock :is(.smn-btn,.smx-btn,.sm-measure-btn) {border-radius:11px;font-size:12px}
+.glass-map #surveyDock .sm-measure-pill {font-size:12px}
+.glass-map #surveyDock :is(td,th) {font-size:12px}
+.glass-map .dock-footer {background:#f4f9f6}
+.glass-map #surveyDock .dock-plant {display:none!important}
+.glass-map .smf-area-map-toolbar {top:var(--rail);z-index:950}
+.glass-map #mapNotice {top:var(--rail)}
+.glass-map #mapFrame:has(.network-main-legend[hidden]) #networkMapStatus {display:none}
+.glass-map:has(#networkDockTab[aria-selected=true]) #mapFrame #networkMapStatus:not([hidden]) {display:block}
+.glass-map.smf-drawing #mapFrame #networkMapStatus {display:none!important}
+.glass-map #surveyDock .quality-content h2 {font-size:17px;letter-spacing:-.4px}
+.glass-map #surveyDock .quality-content p,.glass-map #surveyDock .quality-content label {font-size:13px}
+.glass-map #surveyDock .sm-measure-overview h3 {font-size:15px}
+.glass-map #surveyDock .sm-measure-overview {padding:10px 19px}
+.glass-map .glass-drawer:focus-visible {outline-offset:-3px}
+.glass-map :is(.glass-drawer,.glass-sample) {cursor:pointer}
+.glass-map .sm-clean-category:active,.glass-map .nav-item:active,.glass-map .glass-sample:active {transform:scale(.975)}
+@media(min-width:761px) {
+  .glass-map #networkMapStatus {max-width:calc(100% - 605px)}
+  .glass-map #surveyDock:not(:has(#measurementsView[hidden])) .sm-clean-tools-row {gap:10px}
+  .glass-map:not(.dock-folded).survey-loaded #panel .dataset-section {padding-top:12px}
+  .glass-map:not(.dock-folded).survey-loaded #panel .dataset-section #dropZone {min-height:55px;padding:7px 10px;margin:4px 0}
+  .glass-map:not(.dock-folded).survey-loaded #panel .primary-filters {padding-top:6px}
+  .glass-map:not(.dock-folded).survey-loaded #panel .metric-label {margin-top:10px}
+}
+@media(max-width:1020px) and (min-width:761px) {
+  .glass-map:not(.dock-folded) #surveyDock .table-controls {max-width:40%}
+  .glass-map .table-controls .search-box {min-width:0}
+  .glass-map .table-controls .search-box input {width:100%}
+}
+@media(max-height:730px) and (min-width:761px) {
+  body.glass-map:not(.dock-folded):not(.sm3d-immersive) {min-height:680px;overflow-y:auto}
+  .glass-map:not(.dock-folded) #mapFrame .legend {right:83px;padding:8px 10px;bottom:20px}
+  .glass-map:not(.dock-folded) #mapFrame .basemap-picker {padding:5px}
+}
+body.glass-map.dock-folded:not(.sm3d-immersive) #surveyDock {
+  position:absolute;left:var(--gutter);right:var(--gutter);bottom:25px;
+  height:65px;min-height:0;display:block;border-radius:22px;
+}
+.glass-map.dock-folded #surveyDock > :not(.dock-toolbar),
+.glass-map.dock-folded #surveyDock .sm-clean-tools-row {display:none!important}
+.glass-map.dock-folded #surveyDock .dock-toolbar {height:100%;padding:0 12px;background:none;border:0;justify-content:center}
+.glass-map.dock-folded .sm-clean-categories {border:0}
+.glass-map.dock-folded .glass-drawer {right:12px;top:12px;background:#ffffffaa;border:1px solid #174b341c}
+.glass-map .glass-drawer:hover {background:#fff}
+.glass-map :is(dialog,.smx-dialog) {border:var(--rim);border-radius:22px;box-shadow:var(--lift);color:var(--ink);background:#fcfffe}
+.glass-map dialog::backdrop {background:#092f254d;backdrop-filter:blur(6px)}
+.glass-map :is(.smx-btn,.smn-btn,dialog button) {border-radius:11px}
+@media(max-width:1120px) {
+  .glass-map .app-header.top {grid-template-columns:auto 1fr auto}
+  .glass-map .app-header nav {justify-self:center}
+  .glass-map .app-header .nav-item {padding:0 10px;font-size:13px}
+  .glass-map .header-right {gap:4px}
+  .glass-map .summary-strip {gap:9px}
+}
+@media(max-width:980px) {
+  .glass-map .app-header .nav-item:not(#headerUploadBtn) span {display:none}
+  .glass-map .app-header .nav-item {gap:0}
+  .glass-map #headerUploadBtn {gap:6px}
+  .glass-map .sm-clean-category {padding:0 10px;font-size:13px}
+  .glass-map .summary-strip .summary-metric {display:none}
+}
+@media(max-height:820px) and (min-width:761px) {
+  .glass-map:not(.dock-folded) .legend {width:186px;bottom:22px;padding:9px 13px;right:80px}
+  .glass-map:not(.dock-folded) .legend>div {margin-top:4px}
+  .glass-map:not(.dock-folded) .legend b {font-size:11px}
+}
+@media(max-width:760px) {
+  body.glass-map:not(.sm3d-immersive) {--gutter:10px;--rail:73px;grid-template-rows:0 0 max(540px,70svh) auto;min-height:100svh}
+  body.glass-map.dock-folded:not(.sm3d-immersive) {grid-template-rows:0 0 max(560px,100dvh) 0;position:relative}
+  .glass-map .app-header.top {top:9px;height:54px;gap:2px;padding:0 8px;border-radius:18px}
+  .glass-map .wordmark {gap:5px}
+  .glass-map .brand-caption {font-size:16px;letter-spacing:-.6px}
+  .glass-map .app-header :is(.header-right,nav) {gap:0}
+  .glass-map .app-header .nav-item,.glass-map #helpBtn {width:33px;height:36px;display:grid;place-content:center;padding:0;gap:0}
+  .glass-map .app-header .nav-item svg {width:17px;height:17px}
+  .glass-map .app-header #headerUploadBtn span {display:none}
+  .glass-map #exportMenu {right:-37px}
+  body.glass-map.survey-loaded:not(.sm3d-immersive) {--rail:119px}
+  .glass-map .summary-strip {top:70px;height:39px;width:calc(100% - 20px);flex-wrap:nowrap;padding:0 10px;justify-content:space-between;gap:6px}
+  .glass-map .summary-item {padding:0;margin:0;border:0;font-size:11px;gap:4px}
+  .glass-map .summary-strip .total {font-size:0;flex:none;width:auto}
+  .glass-map .summary-strip .total span {font-size:0;width:auto}
+  .glass-map .summary-item.total b {font-size:12px}
+  .glass-map .summary-tech label {display:none}
+  .glass-map .basemap-picker {right:auto;left:10px;gap:6px;padding:6px}
+  .glass-map #panel {width:min(310px,calc(100% - 74px));z-index:910}
+  .glass-map #panel:not(.hide)~:is(.legend,.basemap-picker,.network-main-legend,#networkMapStatus) {display:none}
+  .glass-map .legend {width:171px;padding:11px}
+  .glass-map .legend b,.glass-map .legend>div,.glass-map .legend small {font-size:10px}
+  .glass-map #networkMapStatus {top:calc(var(--rail) + 79px);left:10px;max-width:calc(100% - 75px);font-size:10px}
+  .glass-map .leaflet-bottom.leaflet-left {left:1px}
+  .glass-map .sm-clean-categories {min-height:47px;gap:1px;justify-content:space-between}
+  .glass-map .sm-clean-category {padding:0 7px;font-size:11px;height:33px}
+  .glass-map .sm-clean-category svg,.glass-map .glass-drawer span {display:none}
+  .glass-map .glass-drawer {top:6px;right:7px;width:32px;height:34px;padding:0}
+  .glass-map #surveyDock .dock-toolbar {padding:0 8px}
+  .glass-map #surveyDock .sm-clean-categories {width:calc(100% - 34px)}
+  .glass-map #surveyDock:not(.sm-measure-is-empty):has(.table-controls:not([hidden])) {grid-template-rows:145px minmax(270px,auto) 42px}
+  .glass-map #surveyDock {grid-template-rows:96px minmax(270px,auto) 42px}
+  .glass-map.dock-folded #surveyDock .dock-toolbar {padding:0 6px}
+  .glass-map:not(.survey-loaded) #mapFrame .glass-sample {position:absolute;z-index:705;bottom:calc(var(--map-base) + 45px);left:10px;width:min(152px,42vw);font-size:12px;background:#f9fffaee;box-shadow:var(--lift)}
+  .glass-map #panel:not(.hide)~.glass-sample {display:none!important}
+  .glass-map.dock-folded #surveyDock .glass-drawer {right:6px;top:14px}
+  .glass-map #mapFrame .network-main-legend {left:8px;max-width:calc(100% - 197px)}
+  .glass-map.dock-folded #panel {max-height:calc(100% - var(--rail) - 112px)}
+}
+@media(max-width:365px) {
+  .glass-map .brand-caption {display:none}
+  .glass-map .summary-strip .total svg {display:none}
+  .glass-map .sm-clean-category {font-size:10px;padding:0 4px}
+}
+@supports not (backdrop-filter:blur(1px)) {
+  body.glass-map {--frost:#f9fffd}
+}
