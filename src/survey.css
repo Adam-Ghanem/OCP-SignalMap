@@ -6,3 +6,9 @@
 .bin-chart div:hover {background:#073f42}
 .profile-labels{display:flex;justify-content:space-between;gap:5px;font-size:12px;color:#415b60}
 .profile-labels strong{color:#007360}
+
+/* The Measurements pane already offers import. Keep the map clear until there are results. */
+body:has(#importState:not(.ready)) #mapEmpty,
+.network-main-legend[hidden], .network-main-legend [hidden], #smrealInlineStatus:empty,
+#mapEmpty .smv-radar {display:none!important}
+body.sm-clean .dock-tabs button {font-size:12px}

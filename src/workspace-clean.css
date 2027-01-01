@@ -28,7 +28,7 @@
 .sm-clean .sm-clean-quick-items .smx-mini {font-size:10px;}
 .sm-clean .data-dock { border-color:#d8e6db;background:#fff;grid-template-rows:81px minmax(0,1fr) 34px;
   box-shadow:0 -5px 25px rgba(28,73,48,.055); }
-.sm-clean .dock-toolbar.sm-clean-toolbar { display:flex; flex-direction:column;align-items:stretch;justify-content:stretch;
+.sm-clean .dock-toolbar.sm-clean-toolbar { display:flex; flex-flow:column nowrap;align-items:stretch;justify-content:stretch;
   gap:0;padding:0 13px;background:#fbfdfb;border-bottom:1px solid #dce9df;z-index:2; }
 .sm-clean .sm-clean-categories { display:flex;gap:5px;align-items:center;overflow-x:auto;min-height:36px;padding:2px 2px 0;
   border-bottom:1px solid #e5ede6;scrollbar-width:thin; }
@@ -71,7 +71,12 @@
   .sm-clean .sm-clean-category {padding:8px 9px;}
   .sm-clean .sm-clean-tools-row {flex-wrap:nowrap;min-height:46px;}
   .sm-clean .dock-tabs {max-width:100%;}
-  .sm-clean .table-controls {display:none !important;}
+  .sm-clean .data-dock:not(.sm-measure-is-empty):has(.table-controls:not([hidden])) {grid-template-rows:134px minmax(270px,auto) 38px}
+  .sm-clean .sm-clean-tools-row {flex-wrap:wrap;gap:0}
+  .sm-clean .dock-tabs {flex:1 0 100%;height:44px}
+  .sm-clean .data-dock:not(.sm-measure-is-empty) .table-controls:not([hidden]) {display:flex!important;width:100%;align-items:center}
+  .sm-clean .table-controls .search-box {display:flex;min-width:0;flex:1}
+  .sm-clean .table-controls select {max-width:40%}
   .sm-clean .smx-field-section .sm-clean-quick-group {max-width:100%;}
   .sm-clean .sm-clean-terrain-note {padding:10px;}
 }

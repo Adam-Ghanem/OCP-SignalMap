@@ -50,7 +50,7 @@
     const title=document.querySelector('.smx-field-section .section-heading h2');
     if(title)title.textContent='Workspace tools';
     const badge=document.querySelector('.smx-field-section .section-heading .smx-pill');
-    if(badge)badge.textContent='Organized by task';
+    badge?.remove();
 
     // Retain the real dock tab buttons. Their ARIA tab/tabpanel relationships and
     // original event listeners stay intact; categories merely filter visibility.
@@ -75,9 +75,7 @@
     toolbar.classList.add('sm-clean-toolbar');
 
     const groupForTab=(id)=>TAB_GROUPS.find(g=>g.ids.includes(id))?.id || 'network';
-    let currentCategory='overview';
     function showGroup(category){
-      currentCategory=category;
       Array.from(tabs.querySelectorAll('button[role="tab"]')).forEach(tab=>{
         tab.hidden=groupForTab(tab.id)!==category;
       });
@@ -108,23 +106,51 @@
       if(tabId) showGroup(groupForTab(tabId));
     });
     ['navMap','navAnalysis'].forEach(id=>$(id)?.addEventListener('click',()=>showGroup('overview')));
+    // Header shortcuts and programmatic navigation also change the selected tab.
+    new MutationObserver(()=>{
+      const active=tabs.querySelector('button[aria-selected="true"]');
+      if(!active) return;
+      showGroup(groupForTab(active.id));
+      for(const button of tabs.querySelectorAll('[role="tab"]')) button.tabIndex=button===active ? 0 : -1;
+      const nav=active.id==='networkDockTab'?'networkNav':active.id==='measurementsTab'?'navMap':'navAnalysis';
+      for(const id of ['navMap','navAnalysis','networkNav']) $(id)?.classList.toggle('active',nav===id);
+      const rect=active.getBoundingClientRect(), strip=tabs.getBoundingClientRect();
+      if(rect.left<strip.left || rect.right>strip.right) tabs.scrollLeft+=rect.left-strip.left-(strip.width-rect.width)/2;
+    }).observe(tabs,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
     showGroup('overview');
 
-    // A visible, honest explanation of when a 3D tower can be rendered.
-    const real3D=$('smrealSection');
-    if(real3D && !document.getElementById('smCleanTerrainNote')){
-      const note=document.createElement('p');note.id='smCleanTerrainNote';note.className='sm-clean-terrain-note';
-      note.innerHTML='<strong>3D site accuracy:</strong> Radio Tower models require documented site coordinates. CSV measurement points and observed cells remain distinct markers. DEM and satellite layers require internet access.';
-      const head=real3D.querySelector('.smreal-head');
-      if(head)head.after(note);
-    }
-    const panel=$('networkPanel');
-    if(panel && !document.getElementById('smCleanNetworkNote')){
-      const note=document.createElement('div');note.id='smCleanNetworkNote';note.className='sm-clean-provenance';
-      note.innerHTML='<strong>Data provenance:</strong> physical towers appear only with documented site GPS. Observed cells from drive-test CSVs are not tower locations.';
-      panel.querySelector('.network-heading')?.after(note);
+    // Match the antenna key to the layers actually drawn, including public sites.
+    const networkStatus=$('networkMapStatus');
+    const legend=document.querySelector('.network-main-legend');
+    if(networkStatus && legend){
+      const syncLegend=()=>{
+        const counts=window.SignalMapNetwork?.mainView?.counts;
+        if(!counts) return;
+        legend.hidden=!(counts.sites || counts.cells || counts.public);
+        ['sites','cells','public'].forEach((key,i)=>{
+          const item=legend.querySelectorAll('span')[i];
+          if(item) item.hidden=!counts[key];
+        });
+      };
+      new MutationObserver(syncLegend).observe(networkStatus,{childList:true,characterData:true,subtree:true});
+      syncLegend();
     }
 
+    $('networkTerrain')?.addEventListener('click',()=>$('smtTwinTab').click());
+
+    // The original tab strip handlers cycle across hidden tools in other categories.
+    toolbar.addEventListener('keydown',event=>{
+      if(!tabs.contains(event.target) || !['Home','End','ArrowRight','ArrowLeft'].includes(event.key)) return;
+      const items=[...tabs.querySelectorAll('button[role="tab"]:not([hidden]):enabled')];
+      const index=items.indexOf(event.target);
+      if(index<0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const step=event.key==='ArrowRight'?1:-1;
+      const next=event.key==='Home'?0:event.key==='End'?items.length-1:(index+step+items.length)%items.length;
+      items[next].focus();
+      items[next].click();
+    },true);
     // Feedback for keyboard use of the categories, without intercepting application shortcuts.
     categories.addEventListener('keydown',e=>{
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
@@ -138,7 +164,7 @@
     if (!document.getElementById('smMeasurementsPlugin')) {
       const plugin=document.createElement('script');
       plugin.id='smMeasurementsPlugin';
-      plugin.src='./src/measurements-panel.js';
+      plugin.src='./src/measurements-panel.js?v=survey2';
       document.body.appendChild(plugin);
     }
   }

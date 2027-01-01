@@ -10,7 +10,7 @@ const nativeAnalyze=radio.analyze;
 radio.analyze=(rows,options={})=>{const result=nativeAnalyze(rows,options);for(const group of result.records){const sources=[...new Set(group.rowIndices.map(i=>rows[i]?.__sm_site_source||options.filename||'Imported CSV'))];if(sources.length)group.source=sources.join(' + ');}return result;};
 let supplementary=[],baseName=$('datasetFile')?.textContent?.trim()||'Measurements CSV',pendingRows=[],pendingFile='',pendingHeaders=[],working=false,observerLock=false,keepOnNewImport=false;
 const ui=document.createElement('section');ui.id='networkSiteAdvisor';ui.className='network-data-advisor';ui.setAttribute('aria-label','Antenna data readiness and supplemental tower CSV');
-ui.innerHTML=`<h3>📡 Antenna data assistant</h3><p>Add a separate CSV containing actual tower GPS coordinates. Keep your RSRP heatmap and all original measurement rows.</p>
+ui.innerHTML=`<h3>Import tower coordinates</h3><p>Add a site CSV without changing the survey readings.</p>
 <div class="network-data-badges" id="siteDataMetrics" role="status" aria-live="polite"></div>
 <div id="siteDataAdvice" class="network-data-note"></div>
 <div class="network-data-toolbar"><button type="button" class="primary" id="siteDataChoose">+ Add tower/site CSV</button><button type="button" id="siteDataTemplate">Download column template</button><button type="button" id="siteDataClear" disabled>Clear added sites</button><input type="file" id="siteDataFile" accept=".csv,text/csv" hidden></div><div id="siteDataFileFeedback" role="status" aria-live="polite"></div>

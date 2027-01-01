@@ -11,42 +11,45 @@
 
     const style=document.createElement('link');
     style.rel='stylesheet';
-    style.href='./src/measurements-panel.css';
+    style.href='./src/measurements-panel.css?v=survey2';
     document.head.appendChild(style);
 
-    const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h4M8 13h8M8 17h5"/></svg>';
     view.insertAdjacentHTML('afterbegin', `
       <div id="smMeasureOverview" class="sm-measure-overview" hidden>
-        <div><span class="sm-measure-label">DATA WORKSPACE</span><h3>Measurement explorer</h3><p>Inspect individual signal readings in the selected technology and metric.</p></div>
+        <h3>Measurements</h3>
         <div class="sm-measure-data-stats">
           <span class="sm-measure-pill" id="smMeasureCount" aria-live="polite">Measurements loaded</span>
-          <span class="sm-measure-pill weak" title="Weak readings in the current map dataset"><i></i><strong id="smMeasureWeak">0</strong> weak</span>
-          <span class="sm-measure-pill good" title="Good readings in the current map dataset"><i></i><strong id="smMeasureGood">0</strong> good</span>
-          <span class="sm-measure-pill excellent" title="Excellent readings in the current map dataset"><i></i><strong id="smMeasureExcellent">0</strong> excellent</span>
+          <span class="sm-measure-pill weak" title="Weak readings matching the table filters"><i></i><strong id="smMeasureWeak">0</strong> weak</span>
+          <span class="sm-measure-pill good" title="Good readings matching the table filters"><i></i><strong id="smMeasureGood">0</strong> good</span>
+          <span class="sm-measure-pill excellent" title="Excellent readings matching the table filters"><i></i><strong id="smMeasureExcellent">0</strong> excellent</span>
           <button id="smMeasureExport" class="sm-measure-btn" type="button" title="Download measurements matching the current filters as CSV">Export filtered CSV</button>
         </div>
       </div>
       <section id="smMeasureEmpty" class="sm-measure-empty" role="status" aria-label="Measurement workspace status" hidden>
         <div class="sm-measure-main">
-          <div class="sm-measure-glyph">${icon}</div>
           <div>
-            <span class="sm-measure-label" id="smMeasureEmptyEyebrow">READY FOR YOUR DATA</span>
-            <h2 id="smMeasureEmptyTitle">Turn field measurements into insights</h2>
-            <p id="smMeasureEmptyText">Import a CSV with GPS coordinates and signal values to explore coverage, quality and network performance. Your measurements stay in your browser.</p>
+            <h2 id="smMeasureEmptyTitle"></h2>
+            <p id="smMeasureEmptyText"></p>
             <div class="sm-measure-actions">
               <button class="sm-measure-btn primary" id="smMeasureUpload" type="button">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
                 Import a CSV
               </button>
+              <button class="sm-measure-btn" id="smMeasureSample" type="button">Try sample CSV</button>
               <button class="sm-measure-btn" id="smMeasureGuide" type="button">CSV requirements</button>
               <button class="sm-measure-btn" id="smMeasureClear" type="button" hidden>Clear filters</button>
             </div>
           </div>
         </div>
-        <div class="sm-measure-guide" aria-hidden="true">
-          <div class="sm-measure-step"><em>01</em><div><b>Import</b><span>Choose a survey CSV with GPS coordinates.</span></div></div>
-          <div class="sm-measure-step"><em>02</em><div><b>Validate</b><span>Check the metrics and quality breakdown.</span></div></div>
-          <div class="sm-measure-step"><em>03</em><div><b>Explore</b><span>Inspect readings on the map and in the table.</span></div></div>
+        <div class="sm-measure-guide" id="smMeasureExample">
+          <table>
+            <caption>Sample CSV &middot; simulated readings</caption>
+            <thead><tr><th>Latitude</th><th>Longitude</th><th>Technology</th><th>RSRP</th></tr></thead>
+            <tbody>
+              <tr><td>32.848000</td><td>-6.960000</td><td>4G</td><td>-82</td></tr>
+              <tr><td>32.850290</td><td>-6.958225</td><td>4G</td><td>-82</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
     `);
@@ -61,6 +64,7 @@
       file.click();
     }
     upload.addEventListener('click',importCSV);
+    $('smMeasureSample').addEventListener('click',()=>$('sampleRoute').click());
     guide.addEventListener('click',()=>$('helpBtn')?.click());
     clear.addEventListener('click',()=>{
       const search=$('tableSearch'),quality=$('qualityFilter'),weakOnly=$('weakOnly');
@@ -70,62 +74,36 @@
         weakOnly.checked=false;
         weakOnly.dispatchEvent(new Event('change',{bubbles:true}));
       }
-      if(typeof renderTable==='function') renderTable(true);
-      else {
-        search?.dispatchEvent(new Event('input',{bubbles:true}));
-        quality?.dispatchEvent(new Event('change',{bubbles:true}));
-      }
+      const all=$('techTabs').querySelector('[data-tech="ALL"]');
+      if(!all.classList.contains('active')) all.click();
+      else renderTable(true);
       search?.focus();
     });
 
-    function csvText(value, forceText=false) {
-      const raw=String(value??'');
-      // Guard spreadsheet viewers against formula injection from imported free-text columns.
-      const safe=forceText && /^\s*[=+@-]/.test(raw) ? "'"+raw : raw;
-      return '"'+safe.replace(/"/g,'""')+'"';
-    }
-    exportButton.addEventListener('click',()=>{
-      if(typeof filteredTableRows!=='function') return;
-      const rows=filteredTableRows();
-      if(!rows.length) return;
-      const metric=$('metric')?.value || 'Signal';
-      const lines=[['index','timestamp','latitude','longitude','technology','metric','signal_value','quality','location'].join(',')];
-      rows.forEach(({row,index,details})=>{
-        lines.push([
-          index+1,csvText(details.stamp,true),Number(row.lat).toFixed(6),Number(row.lon).toFixed(6),
-          csvText(row.tech,true),csvText(metric,true),Number(row.val).toFixed(1),
-          csvText(details.quality,true),csvText(details.location,true)
-        ].join(','));
-      });
-      const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');
-      a.href=url;a.download='SignalMap_measurements_filtered.csv';
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-    });
+    // Keep every original column, including the other RF metrics, on reimport.
+    exportButton.addEventListener('click',()=>$('exportCsvBtn').click());
 
     function sync() {
       const noRows=!!body.querySelector('tr .table-empty');
-      const text=body.querySelector('tr .table-empty')?.textContent || '';
-      const noImport=noRows && /No measurements yet/i.test(text);
+      const noImport=rowsRaw.length===0;
       dock.classList.toggle('sm-measure-is-empty',noRows);
       empty.hidden=!noRows;
       overview.hidden=noRows;
       if(noRows) {
-        $('smMeasureEmptyEyebrow').textContent=noImport?'READY FOR YOUR DATA':'REFINE YOUR SEARCH';
-        $('smMeasureEmptyTitle').textContent=noImport?'Turn field measurements into insights':'No matching measurements';
+        $('smMeasureEmptyTitle').textContent=noImport?'No measurements yet':'No matching measurements';
         $('smMeasureEmptyText').textContent=noImport
-          ?'Import a CSV with GPS coordinates and signal values to explore coverage, quality and network performance. Your measurements stay in your browser.'
-          :'No records match the selected search, quality or technology filters. Clear the filters or adjust your selection to see the results.';
+          ?'Choose a CSV with coordinates and signal readings, or try 72 simulated 4G measurements.'
+          :'Check the technology, signal quality and search filters.';
+        $('smMeasureSample').hidden=!noImport;
+        $('smMeasureExample').hidden=!noImport;
         upload.hidden=!noImport;
         guide.hidden=!noImport;
         clear.hidden=noImport;
       } else {
-        $('smMeasureCount').textContent=$('pageInfo')?.textContent || 'Measurements loaded';
-        for(const [out,id] of [['smMeasureWeak','kpiWeak'],['smMeasureGood','kpiGood'],['smMeasureExcellent','kpiExcellent']]) {
-          $(out).textContent=$(id)?.textContent || '0';
-        }
+        const counts={Weak:0,Good:0,Excellent:0};
+        for(const {details} of tableRows) counts[details.quality]++;
+        $('smMeasureCount').textContent=tableRows.length.toLocaleString()+' readings';
+        for(const [quality,total] of Object.entries(counts)) $('smMeasure'+quality).textContent=total.toLocaleString();
       }
       exportButton.disabled=noRows;
     }
