@@ -15,11 +15,9 @@ Open the published web application or serve `index.html` using a local HTTP serv
 
 ## Working with the map
 
-Choose **Try a sample survey** for 72 simulated 4G observations around Khouribga. On mobile, use **Try simulated 4G survey**. Review the CSV validation dialog before importing. These values are illustrative and do not describe a real operator or tower. The map starts with satellite imagery and falls back to streets if imagery fails.
+The map opens in Streets view. To try a fictional survey, open **Import help** and choose **Try 72 simulated 4G points**. The sample illustrates measurements around Khouribga and does not describe a real operator or tower. Review the CSV validation dialog before importing.
 
-Use **Analysis** for the quality breakdown and metric histogram. The median uses all valid values for the selected technology and metric. **Network & 3D** contains the RF simulator. Its map overlay is opt-in so predictions stay separate from measurements.
-
-The local Manrope font is distributed under the SIL Open Font License in `assets/Manrope-LICENSE.txt`.
+Under **Analysis**, expand **Measurement distribution** to view a histogram and the median of the selected metric. **Network & 3D** contains the RF simulator. Its map overlay is opt-in so predictions stay separate from measurements.
 
 ## Technologies
 
