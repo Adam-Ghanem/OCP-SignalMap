@@ -255,3 +255,40 @@
 @media(max-width:480px) {
   .glass-map #surveyDock .smx-list button {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px}
 }
+
+
+/* The inspector stays independent of survey data and the geographic camera. */
+#sm3Immersive #sm3Section .smreal-panel .mast-launch {
+  width:100%;margin-bottom:8px;color:#075b4a!important;background:#f4fffbd9!important;
+  border:1px solid #86bbae80!important;min-height:39px;font-weight:700!important
+}
+#sm3Immersive .mast-viewer {
+  width:min(640px,94vw);height:min(830px,94dvh);max-height:none;max-width:none;
+  padding:0;border-radius:24px;border:1px solid #fff9;overflow:hidden;color:#133b34;
+  box-shadow:0 24px 100px #022f304d;background:radial-gradient(ellipse at 54% 40%,#fff 0%,#edf6f4 42%,#c5dcd9 100%);
+}
+.mast-viewer::backdrop {background:#03252473;backdrop-filter:blur(9px)}
+.mast-viewer .mast-canvas {position:absolute;inset:0 0 30px;display:grid;place-items:center;cursor:grab}
+.mast-viewer .mast-canvas:active {cursor:grabbing}
+.mast-viewer canvas {width:100%;height:100%;display:block;position:absolute;inset:0}
+.mast-viewer header {
+  display:flex;align-items:center;justify-content:space-between;position:absolute;inset:16px 18px auto;
+  z-index:1;pointer-events:none;font-size:17px;letter-spacing:-.4px
+}
+.mast-viewer small {display:block;font-size:12px;letter-spacing:0;color:#395b56}
+.mast-viewer button {pointer-events:auto;cursor:pointer;color:inherit;background:none;border:none;font:inherit}
+.mast-viewer form button {width:38px;height:38px;border-radius:50%;background:#fffd;font-size:23px}
+.mast-viewer .mast-views {
+  display:flex;position:absolute;bottom:37px;left:50%;transform:translateX(-50%);
+  border:1px solid white;background:#ffffffc9;padding:4px;backdrop-filter:blur(16px);border-radius:24px;
+  box-shadow:0 6px 24px #0730281c;white-space:nowrap
+}
+.mast-viewer .mast-views button {font-size:13px;font-weight:650;padding:10px 14px;border-radius:20px}
+.mast-viewer button:hover {background:#ecfaf4}
+.mast-viewer button[aria-pressed=true] {background:#096853;color:white}
+.mast-viewer>small {position:absolute;bottom:0;width:100%;text-align:center;height:30px;line-height:26px;pointer-events:none;background:#d7e8e6}
+@media(max-width:490px),(max-height:580px) {
+  .mast-viewer header {inset:9px 10px auto;font-size:14px}
+  .mast-viewer header small {display:none}
+  .mast-viewer .mast-views button {padding:8px 10px;font-size:12px}
+}

@@ -44,7 +44,7 @@ function approximateKm(a,b){
 }
 function frameVisibleSites(layer){
  const map=layer?.map;
- if(firstFrameDone||userTouched||!layer?.asset||!map?.getStyle?.()||!map?.isStyleLoaded?.())return;
+ if(firstFrameDone||userTouched||window.SignalMapNetwork?.activeKey||map?.isMoving?.()||!layer?.asset||!map?.getStyle?.()||!map?.isStyleLoaded?.())return;
  const sites=layer.getSites().filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
  if(!sites.length)return;
  // Frame a useful local group at a level where GLB silhouettes can actually
@@ -56,9 +56,9 @@ function frameVisibleSites(layer){
   // existing Fit Network button still shows the entire inventory on demand.
   if(sites.length>1&&range<0.45){
    const xs=sites.map(s=>s.lon),ys=sites.map(s=>s.lat);
-   map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:110,maxZoom:18.35,duration:900,pitch:67});
+   map.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:110,maxZoom:18.35,...SignalMapCamera.motion(1800),pitch:67});
   }else{
-   map.flyTo({center:[first.lon,first.lat],zoom:18.35,pitch:73,bearing:-28,duration:950});
+   SignalMapCamera.inspect(map,first,-28);
   }
   firstFrameDone=true;
  }catch(_){/* camera remains user controlled when map API is unavailable */}
@@ -78,6 +78,7 @@ function tick(){
   const el=map?.getCanvas?.();
   if(el&&!el.__sm3dTouchListener){
    const touched=()=>{userTouched=true;};
+   document.getElementById('terrainTools')?.addEventListener('pointerdown',touched,{passive:true});
    el.addEventListener('pointerdown',touched,{passive:true});
    el.addEventListener('wheel',touched,{passive:true});
    el.__sm3dTouchListener=true;

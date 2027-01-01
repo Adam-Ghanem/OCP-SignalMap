@@ -51,6 +51,17 @@ document.addEventListener('DOMContentLoaded', () => {
   controls.insertBefore(toggle,$('sm3Fullscreen'));
   setTools(!mobile.matches);
   mobile.addEventListener('change',()=>setTools(!mobile.matches));
+  function revealMap() {
+    if (mobile.matches) {
+      setTools(false);
+      toggle.focus({preventScroll:true});
+    }
+  }
+  // Collapse the phone tray on explicit navigation, never on an automatic frame.
+  aside.addEventListener('click', e=>{
+    if(e.target.closest('#s4Next,#s4Prev,#s4Play,#s4Fit,#sm3dFitSites,#sm3dFocusSite,#sm3dRestoreCamera,#smrealFly')) revealMap();
+  });
+  $('s4Site').addEventListener('change',revealMap);
   const tabs = document.createElement('div');
   tabs.className='terrain-tabs';
   tabs.setAttribute('role','group');
@@ -90,7 +101,8 @@ document.addEventListener('DOMContentLoaded', () => {
   group('RF',row('smrealOverlay'),row('smrealLat').parentElement,row('smrealApplyGPS'),
     ...aside.querySelectorAll('.smreal-control'),row('smrealLOSToggle'),row('smrealRefresh'),$('smrealStats'),
     stage.querySelector('.smreal-legend'),stage.querySelector('.smreal-disclaimer'));
-  group('Tour',$('sm3dCinema'));
+  const tourPage=group('Tour',$('sm3dCinema'));
+  window.installTowerInspector(cameraPage,tourPage);
   group('Sites',row('smcellsJump'),$('smosmPanel'));
   $('smosmGo').addEventListener('click',()=>select('Sites'));
   $('smosmGo').textContent='Find public antenna sites';
@@ -127,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const left=mobile.matches||stage.classList.contains('tools-closed')?40:Math.min(385,Math.round(scene.clientWidth*.43));
     if(mobile.matches) setTools(false);
     m.fitBounds([[bounds.getWest(),bounds.getSouth()],[bounds.getEast(),bounds.getNorth()]],{
-      padding:{left,right:76,top:125,bottom:90},maxZoom:16,duration:600,pitch:43,bearing:-15
+      padding:{left,right:76,top:125,bottom:90},maxZoom:16,...SignalMapCamera.motion(2100),pitch:43,bearing:-15
     });
   });
   const key=document.createElement('div');

@@ -103,16 +103,17 @@ function refresh(){if(document.hidden)return;const m=map(),layer=tower(),items=s
  $('sm3dRestoreCamera').disabled=!on||!storage.get();
 }
 function fitSites(){const m=map(),list=sites();if(!m){tell('Load real 3D first.');return;}if(!list.length){tell('No CSV tower GPS. Import a separate site inventory with site_lat/site_lon.');return;}
- const lon=list.map(s=>s.lon),lat=list.map(s=>s.lat);m.fitBounds([[Math.min(...lon),Math.min(...lat)],[Math.max(...lon),Math.max(...lat)]],{padding:75,maxZoom:list.length===1?16:15,duration:850,pitch:58});tell('Framed '+list.length+' CSV site(s), not measurement centroids.');}
+ const lon=list.map(s=>s.lon),lat=list.map(s=>s.lat);m.fitBounds([[Math.min(...lon),Math.min(...lat)],[Math.max(...lon),Math.max(...lat)]],{padding:75,maxZoom:list.length===1?16:15,...SignalMapCamera.motion(2100),pitch:58});tell('Framed '+list.length+' CSV site(s), not measurement centroids.');}
 function focusSelected(){const m=map(),sel=chosen(),ll=coordinate(sel);if(!m||!ll){tell('Select a site or cell first in Antenna Inventory.');return;}
- m.flyTo({center:ll,zoom:18.1,pitch:73,bearing:m.getBearing(),duration:850});
+ if(sel.type==='site'||sel.type==='public')SignalMapCamera.inspect(m,sel,m.getBearing());
+ else SignalMapCamera.travel(m,{center:ll,zoom:18.1,pitch:64,bearing:m.getBearing()});
  tell(sel.type==='site'?'Focused physical CSV tower coordinates.':'Focused measurement-derived / public position; no tower GPS invented.');}
-function camera(pitch,bearing){const m=map();if(m)m.easeTo({pitch,bearing,zoom:Math.max(11,m.getZoom()),duration:800});else tell('Load real 3D first.');}
+function camera(pitch,bearing){const m=map();if(m)m.easeTo({pitch,bearing,zoom:Math.max(11,m.getZoom()),...SignalMapCamera.motion(1650)});else tell('Load real 3D first.');}
 function fullscreen(force){const active=force!==undefined?force:!document.body.classList.contains('sm3d-immersive');document.body.classList.toggle('sm3d-immersive',active);$('sm3dFullscreen').textContent=active?'Exit full-screen 3D':'Full-screen 3D';
  requestAnimationFrame(()=>{map()?.resize?.();setTimeout(()=>map()?.resize?.(),180);});tell(active?'Focused 3D mode enabled. Press Escape to exit.':'Returned to original SignalMap layout.');}
 function saveCamera(){const m=map();if(!m)return;const c=m.getCenter();const info={lon:c.lng,lat:c.lat,zoom:m.getZoom(),pitch:m.getPitch(),bearing:m.getBearing()};
  const ok=storage.set(JSON.stringify(info));tell(ok?'Camera saved in this browser only.':'Browser storage blocked; camera could not be saved.');refresh();}
-function restoreCamera(){const m=map();if(!m)return;try{const v=JSON.parse(storage.get()||'null');if(!v||![v.lon,v.lat,v.zoom,v.pitch,v.bearing].every(Number.isFinite))throw Error('No valid saved camera');m.flyTo({center:[v.lon,v.lat],zoom:v.zoom,pitch:v.pitch,bearing:v.bearing,duration:800});tell('Restored saved camera position.');}catch(e){tell('Camera restore: '+e.message);}}
+function restoreCamera(){const m=map();if(!m)return;try{const v=JSON.parse(storage.get()||'null');if(!v||![v.lon,v.lat,v.zoom,v.pitch,v.bearing].every(Number.isFinite))throw Error('No valid saved camera');SignalMapCamera.travel(m,{center:[v.lon,v.lat],zoom:v.zoom,pitch:v.pitch,bearing:v.bearing});tell('Restored saved camera position.');}catch(e){tell('Camera restore: '+e.message);}}
 $('sm3dFitSites').addEventListener('click',fitSites);
 $('sm3dFocusSite').addEventListener('click',focusSelected);
 $('sm3dTop').addEventListener('click',()=>camera(0,0));

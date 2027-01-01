@@ -7,7 +7,7 @@ if(!core||!net||!stage||!aside||!mapHost)return;
 const $=id=>document.getElementById(id);
 const block=document.createElement('section');block.id='sm3dCinema';block.className='smreal-wide';block.setAttribute('aria-label','Network Cinema 3D Studio');
 block.innerHTML=`<div class="s4heading"><b><span class="s4pulse"></span> Site tour</b><span>REAL SITES · CAMERA TOUR</span></div>
-<div class="s4stats" role="status" aria-live="polite"><div><strong id="s4Sites">0</strong><span>CSV tower GPS</span></div><div><strong id="s4Sectors">0</strong><span>3D sector fans</span></div><div><strong id="s4Progress">0 / 0</strong><span>Tour progress</span></div></div>
+<div class="s4stats" role="status" aria-live="polite"><div><strong id="s4Sites">0</strong><span>CSV tower GPS</span></div><div><strong id="s4Sectors">0</strong><span>3D sector fans</span></div><div><strong id="s4Progress">0 / 0</strong><span>Site</span></div></div>
 <label class="s4field" for="s4Site">Focus site / operator<select id="s4Site"><option value="">Import site GPS CSV to start</option></select></label>
 <div class="s4row"><button id="s4Prev" type="button">Previous site</button><button id="s4Next" type="button">Next site</button><button class="s4primary" id="s4Play" type="button">Play tour</button><button id="s4Pause" type="button">Pause tour</button></div>
 <label class="s4field" for="s4TourSpeed">Camera dwell time <output id="s4SpeedOut">6 seconds / site</output><input id="s4TourSpeed" type="range" min="3" max="12" step="1" value="6"></label>
@@ -33,17 +33,19 @@ function stopTour(silent=false){clearTimer();if(playing&&currentMap?.stop)curren
 function sortTour(){const m=currentMap,c=m?.getCenter?.(),center=c?{lat:c.lat,lon:c.lng}:null;let list=getSites();if(center&&list.length>200)list=list.slice().sort((a,b)=>core.haversine(center,a)-core.haversine(center,b));return core.tourOrder(list.slice(0,200),center);}
 function refreshButtons(){const ready=runAllowed(),size=getSites().length;for(const id of ['s4Prev','s4Next','s4Play','s4Fit','s4Site'])$(id).disabled=!ready||!size;$('s4Pause').disabled=!playing;$('s4Stop').disabled=!playing;$('s4Pause').textContent=paused?'Resume tour':'Pause tour';}
 function orient(s,run=false){if(!runAllowed()||!s)return;const a=core.bearingOf(s,false);const bearing=a?.bearing??-32;const speed=Number($('s4TourSpeed').value)||6;
- currentMap.flyTo({center:[s.lon,s.lat],zoom:Math.min(16.4,Math.max(13,currentMap.getZoom())),pitch:70,bearing:bearing-25,duration:run?Math.min(3000,speed*420):950,essential:true});
+ SignalMapCamera.inspect(currentMap,s,bearing-25,run?Math.min(4400,speed*735):3900);
  net.selectEntity(s,'studio');$('s4Site').value=s.key;setHUD(s);status((run?'Tour stop: ':'Focused: ')+name(s)+' · tower GPS from imported site columns'+(a?' · CSV azimuth '+a.bearing+'°':' · azimuth unavailable'));
 }
-function setHUD(s){$('s4HudSite').textContent=s?name(s):'No site selected';const number=getSites().length;const indexInTour=playing?index+1:0;
- $('s4HudInfo').textContent=(s?'CSV site coordinates · ':'')+indexInTour+'/'+(playing?tour.length:number)+' · '+(currentMap?.getPitch?.()?.toFixed(0)??'—')+'° camera pitch';
- $('s4HudFill').style.width=playing&&tour.length?Math.round(100*indexInTour/tour.length)+'%':'0%';}
+function setHUD(s){$('s4HudSite').textContent=s?name(s):'No site selected';const number=getSites().length;const indexInTour=playing?index+1:s?$('s4Site').selectedIndex+1:0;
+ const total=playing?tour.length:number;
+ $('s4Progress').textContent=indexInTour+' / '+total;
+ $('s4HudInfo').textContent=(s?'CSV site coordinates · ':'')+indexInTour+'/'+total+' · '+(currentMap?.getPitch?.()?.toFixed(0)??'—')+'° camera pitch';
+ $('s4HudFill').style.width=total?Math.round(100*indexInTour/total)+'%':'0%';}
 function visit(i){clearTimer();if(!playing||paused||!tour.length)return;if(i>=tour.length){stopTour(true);status('Cinematic tour complete · '+tour.length+' GPS sites.');return;}
  index=i;orient(tour[i],true);$('s4Progress').textContent=(i+1)+' / '+tour.length;const wait=Number($('s4TourSpeed').value)*1000;timer=setTimeout(()=>visit(i+1),wait);refreshButtons();}
 function play(){if(!runAllowed()){status('Load the Real 3D map first.');return;}tour=sortTour();if(!tour.length){status('No real antenna GPS in CSV. Import a site inventory; measurement locations are not towers.');return;}if(getSites().length>200)status('Tour is limited to 200 nearest sites per run; all site models remain on the map.');stopTour(true);playing=true;paused=false;index=-1;document.body.classList.add('s4-cinema');visit(0);}
 function pause(){if(!playing)return;if(!paused){clearTimer();currentMap?.stop?.();paused=true;status('Tour paused. Resume to finish the current site before advancing.');}else{paused=false;visit(Math.max(0,index));}refreshButtons();}
-function manual(step){if(!runAllowed())return;stopTour(true);const arr=sortTour();if(!arr.length){status('No site GPS positions available.');return;}const selected=arr.findIndex(s=>s.key===$('s4Site').value);const next=selected<0?(step<0?arr.length-1:0):(selected+step+arr.length)%arr.length;orient(arr[next]);$('s4Progress').textContent='0 / '+arr.length;refreshButtons();}
+function manual(step){if(!runAllowed())return;stopTour(true);const arr=sortTour();if(!arr.length){status('No site GPS positions available.');return;}const selected=arr.findIndex(s=>s.key===$('s4Site').value);const next=selected<0?(step<0?arr.length-1:0):(selected+step+arr.length)%arr.length;orient(arr[next]);refreshButtons();}
 function bearingData(){const sites=getSites();return JSON.stringify(sites.map(s=>[s.key,s.lat,s.lon,(s.azimuth||[]).join(','),op(s)]));}
 function setSectorLayers(){const m=currentMap,enabled=$('s4SectorsToggle').checked;if(!m||!m.getStyle?.()||!m.isStyleLoaded?.())return;
  const sid='s4-visual-sector-source',vol='s4-visual-sector-extrusion',edges='s4-visual-sector-lines';
@@ -59,14 +61,13 @@ function refreshMap(){const latest=net.map||window.SignalMapRealTerrain3D?.map||
  stopTour(true);if(currentMap){for(const [name,fn] of mapEvents)currentMap.off?.(name,fn);}mapEvents=[];currentMap=latest;lastBearingSig='';
  if(currentMap){const onStyle=()=>{lastBearingSig='';try{setSectorLayers();}catch(e){status('3D sector render: '+e.message);}};
  const onCamera=()=>{const chosen=getSites().find(s=>s.key===$('s4Site').value);setHUD(chosen);};
- const onUser=()=>{if(playing&&!paused){clearTimer();playing=false;paused=false;status('Manual camera movement stopped cinematic autopilot.');refreshButtons();}};
- for(const [ev,fn] of [['style.load',onStyle],['moveend',onCamera],['dragstart',onUser]]){currentMap.on?.(ev,fn);mapEvents.push([ev,fn]);}
+ const onUser=()=>{if(playing&&!paused){clearTimer();playing=false;document.body.classList.remove('s4-cinema');status('Manual camera movement stopped cinematic autopilot.');refreshButtons();}};
+ for(const [ev,fn] of [['style.load',onStyle],['moveend',onCamera],['dragstart',onUser],['movestart',e=>{if(e.originalEvent)onUser();}]]){currentMap.on?.(ev,fn);mapEvents.push([ev,fn]);}
  try{setSectorLayers();}catch(e){status('3D map available; sectors pending: '+e.message);}status('Real 3D camera connected. Ready for cinematic network tour.');}
  refreshButtons();}
 function refresh(){refreshMap();const sites=getSites(),signature=sites.map(s=>s.key+':'+s.lat+':'+s.lon+':'+op(s)).join('|');
- if(signature!==lastItems){lastItems=signature;const old=$('s4Site').value;$('s4Site').replaceChildren();if(sites.length){for(const s of sites.slice(0,1500)){const o=document.createElement('option');o.value=s.key;o.textContent=name(s);$('s4Site').append(o);}if(sites.some(s=>s.key===old))$('s4Site').value=old;}else {$('s4Site').add(new Option('No documented site GPS',''));}if(playing)stopTour(true);refreshButtons();}
+ if(signature!==lastItems){lastItems=signature;const old=$('s4Site').value;$('s4Site').replaceChildren();if(sites.length){for(const s of sites.slice(0,1500)){const o=document.createElement('option');o.value=s.key;o.textContent=name(s);$('s4Site').append(o);}if(sites.some(s=>s.key===old))$('s4Site').value=old;}else {$('s4Site').add(new Option('No documented site GPS',''));}if(playing)stopTour(true);setHUD(sites.find(s=>s.key===$('s4Site').value));refreshButtons();}
  $('s4Sites').textContent=sites.length.toLocaleString();if(currentMap&&$('s4SectorsToggle').checked)try{setSectorLayers();}catch(e){status('Sector overlay error: '+e.message);}
- if(!playing)$('s4Progress').textContent='0 / '+sites.length;
  hud.hidden=!hudEnabled||!currentMap||!sites.length;refreshButtons();}
 $('s4Play').addEventListener('click',play);$('s4Pause').addEventListener('click',pause);$('s4Stop').addEventListener('click',()=>stopTour());$('s4Prev').addEventListener('click',()=>manual(-1));$('s4Next').addEventListener('click',()=>manual(1));$('s4Fit').addEventListener('click',()=>{stopTour(true);window.SignalMap3DFocus?.fitSites?.();});
 $('s4Site').addEventListener('change',()=>{stopTour(true);const s=getSites().find(x=>x.key===$('s4Site').value);orient(s);});
