@@ -6,20 +6,20 @@ const core=window.SignalMap3DStudioCore,net=window.SignalMapNetwork,stage=docume
 if(!core||!net||!stage||!aside||!mapHost)return;
 const $=id=>document.getElementById(id);
 const block=document.createElement('section');block.id='sm3dCinema';block.className='smreal-wide';block.setAttribute('aria-label','Network Cinema 3D Studio');
-block.innerHTML=`<div class="s4heading"><b><span class="s4pulse"></span> NETWORK CINEMA · 3D V4</b><span>REAL SITES · CAMERA TOUR</span></div>
+block.innerHTML=`<div class="s4heading"><b><span class="s4pulse"></span> Site tour</b><span>REAL SITES · CAMERA TOUR</span></div>
 <div class="s4stats" role="status" aria-live="polite"><div><strong id="s4Sites">0</strong><span>CSV tower GPS</span></div><div><strong id="s4Sectors">0</strong><span>3D sector fans</span></div><div><strong id="s4Progress">0 / 0</strong><span>Tour progress</span></div></div>
 <label class="s4field" for="s4Site">Focus site / operator<select id="s4Site"><option value="">Import site GPS CSV to start</option></select></label>
-<div class="s4row"><button id="s4Prev" type="button">◀ Previous site</button><button id="s4Next" type="button">Next site ▶</button><button class="s4primary" id="s4Play" type="button">▶ Play cinematic tour</button><button id="s4Pause" type="button">Pause tour</button></div>
+<div class="s4row"><button id="s4Prev" type="button">Previous site</button><button id="s4Next" type="button">Next site</button><button class="s4primary" id="s4Play" type="button">Play tour</button><button id="s4Pause" type="button">Pause tour</button></div>
 <label class="s4field" for="s4TourSpeed">Camera dwell time <output id="s4SpeedOut">6 seconds / site</output><input id="s4TourSpeed" type="range" min="3" max="12" step="1" value="6"></label>
 <label class="s4check"><input id="s4SectorsToggle" type="checkbox">Show 3D sector fans (visual indication only)</label>
 <label class="s4check"><input id="s4AssumeSector" type="checkbox">Preview missing bearings as assumed 120° (NOT CSV data)</label>
 <label class="s4field" for="s4Range">Visual fan radius <output id="s4RangeOut">450 m</output><input id="s4Range" type="range" min="150" max="1600" step="50" value="450"></label>
-<label class="s4check"><input id="s4HUDtoggle" type="checkbox" checked>Show cinema HUD over 3D map</label>
-<div class="s4row"><button id="s4Fit" type="button">Frame network</button><button id="s4Stop" type="button">■ Stop tour</button></div>
+<label class="s4check"><input id="s4HUDtoggle" type="checkbox" checked>Show tour progress</label>
+<div class="s4row"><button id="s4Fit" type="button">Frame network</button><button id="s4Stop" type="button">Stop tour</button></div>
 <p class="s4warn">3D fans are schematic views of documented azimuths or explicitly assumed previews. They are <b>not measured coverage</b>. No verified antenna coordinates → no physical towers or tour.</p>
 <p class="s4status" id="s4Status" role="status">Load real 3D terrain and import a site inventory CSV with tower GPS.</p>`;
 const old=document.getElementById('sm3dFocusPanel');if(old)old.insertAdjacentElement('afterend',block);else aside.append(block);
-const hud=document.createElement('div');hud.className='s4-hud';hud.id='s4HUD';hud.setAttribute('aria-live','off');hud.innerHTML='<span class="s4-hud-sub">NETWORK CINEMA / REAL 3D</span><b id="s4HudSite">No site selected</b><span id="s4HudInfo">Camera ready when 3D map loads</span><div class="s4-hud-track"><div class="s4-hud-fill" id="s4HudFill"></div></div>';
+const hud=document.createElement('div');hud.className='s4-hud';hud.id='s4HUD';hud.setAttribute('aria-live','off');hud.innerHTML='<span class="s4-hud-sub">Site tour</span><b id="s4HudSite">No site selected</b><span id="s4HudInfo">Camera ready when 3D map loads</span><div class="s4-hud-track"><div class="s4-hud-fill" id="s4HudFill"></div></div>';
 mapHost.append(hud);
 let currentMap=null,geosig='',tour=[],index=-1,playing=false,paused=false,timer=null,lastItems='',lastBearingSig='',mapEvents=[],hudEnabled=true;
 const cssSafeColor={IAM:'#397adc',inwi:'#9356cc',Orange:'#f39d37',Unknown:'#748d81'};
@@ -67,13 +67,13 @@ function refresh(){refreshMap();const sites=getSites(),signature=sites.map(s=>s.
  if(signature!==lastItems){lastItems=signature;const old=$('s4Site').value;$('s4Site').replaceChildren();if(sites.length){for(const s of sites.slice(0,1500)){const o=document.createElement('option');o.value=s.key;o.textContent=name(s);$('s4Site').append(o);}if(sites.some(s=>s.key===old))$('s4Site').value=old;}else {$('s4Site').add(new Option('No documented site GPS',''));}if(playing)stopTour(true);refreshButtons();}
  $('s4Sites').textContent=sites.length.toLocaleString();if(currentMap&&$('s4SectorsToggle').checked)try{setSectorLayers();}catch(e){status('Sector overlay error: '+e.message);}
  if(!playing)$('s4Progress').textContent='0 / '+sites.length;
- hud.hidden=!hudEnabled||!currentMap;refreshButtons();}
+ hud.hidden=!hudEnabled||!currentMap||!sites.length;refreshButtons();}
 $('s4Play').addEventListener('click',play);$('s4Pause').addEventListener('click',pause);$('s4Stop').addEventListener('click',()=>stopTour());$('s4Prev').addEventListener('click',()=>manual(-1));$('s4Next').addEventListener('click',()=>manual(1));$('s4Fit').addEventListener('click',()=>{stopTour(true);window.SignalMap3DFocus?.fitSites?.();});
 $('s4Site').addEventListener('change',()=>{stopTour(true);const s=getSites().find(x=>x.key===$('s4Site').value);orient(s);});
 $('s4TourSpeed').addEventListener('input',()=>{$('s4SpeedOut').textContent=$('s4TourSpeed').value+' seconds / site';});
 $('s4Range').addEventListener('input',()=>{$('s4RangeOut').textContent=$('s4Range').value+' m';lastBearingSig='';try{setSectorLayers();}catch(e){status(e.message);}});
 for(const id of ['s4SectorsToggle','s4AssumeSector'])$(id).addEventListener('change',()=>{lastBearingSig='';try{setSectorLayers();}catch(e){status(e.message);}});
-$('s4HUDtoggle').addEventListener('change',()=>{hudEnabled=$('s4HUDtoggle').checked;hud.hidden=!hudEnabled;});
+$('s4HUDtoggle').addEventListener('change',()=>{hudEnabled=$('s4HUDtoggle').checked;hud.hidden=!hudEnabled||!getSites().length;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused)pause();});
 window.addEventListener('beforeunload',()=>{stopTour(true);if(currentMap)for(const [ev,fn] of mapEvents)currentMap.off?.(ev,fn);});
 setInterval(refresh,750);refresh();

@@ -11,7 +11,7 @@ const panel=document.createElement('section');
 panel.id='sm3dFocusPanel';panel.className='sm3d-focus-panel smreal-wide';
 panel.setAttribute('aria-label','3D engineering scene control');
 panel.innerHTML=`<div class="sm3d-title"><strong>3D SCENE CONTROL</strong><span>Local · verified source status</span></div>
-<div class="sm3d-metrics" role="status" aria-live="polite"><div><b id="sm3dSites">0</b><small>CSV tower GPS</small></div><div><b id="sm3dObjects">—</b><small>3D GLB instances</small></div><div><b id="sm3dElevated">—</b><small>DEM-aligned models</small></div></div>
+<div class="sm3d-metrics" role="status" aria-live="polite"><div><b id="sm3dSites">0</b><small>CSV tower GPS</small></div><div><b id="sm3dObjects">—</b><small>3D towers</small></div><div><b id="sm3dElevated">—</b><small>DEM-aligned models</small></div></div>
 <p class="sm3d-state" id="sm3dState">Load the real 3D scene to inspect the supplied radio tower model.</p>
 <div class="sm3d-tools"><button type="button" id="sm3dFitSites">Fit CSV towers</button><button type="button" id="sm3dFocusSite">Focus selected</button><button type="button" id="sm3dTop">Top view</button><button type="button" id="sm3dOblique">Oblique view</button><button type="button" id="sm3dFullscreen">Full-screen 3D</button></div>
 <label class="sm3d-scale-label">Tower model visibility <output id="sm3dScaleOut">1× · physical height</output><input id="sm3dScale" type="range" min="1" max="5" step="1" value="1"></label>
@@ -41,7 +41,7 @@ function clarityFactor(zoom){
 function effectiveScale(){return Math.min(8,labelScale()*clarityFactor(map()?.getZoom?.()));}
 function describeScale(){
  const auto=clarityFactor(map()?.getZoom?.());
- return labelScale()+'× manual'+(auto>1.05?' · '+auto.toFixed(1)+'× distance visibility (VISUAL ONLY)':' · 1× at close zoom');
+ return labelScale()+'×'+(auto>1.05?' · distance boost '+auto.toFixed(1)+'×':'');
 }
 function applyScale(layer){const mult=effectiveScale();if(!layer?.instances?.length||Math.abs(mult-1)<.00001)return;
  // Every instance's transform columns are uniformly multiplied about its BASE.
@@ -70,7 +70,7 @@ function enhanceTower(layer){if(!layer||layer===activeLayer)return;activeLayer=l
    this.__sm3dSig=sig;this.__sm3dBuilds++;
    return result;
  };
- tell('GLB tower layer connected. Instanced models reuse geometry across filter redraws.');
+ tell('Select a tower in Antennas to center the camera on it.');
 }
 function forceModelUpdate(){const layer=tower(),m=map();if(layer?.asset){lastVisualScale=effectiveScale();layer.updateMatrices();m?.triggerRepaint?.();tell('3D model visual scale: '+describeScale()+'. RF model and GPS are unchanged.');}else tell('Load 3D with site GPS from CSV or mapped public telecom structures to see tower models.');}
 function refresh(){if(document.hidden)return;const m=map(),layer=tower(),items=sites();
